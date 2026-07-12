@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Universo de Amor para Mariana</title>
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:#000;font-family:Arial;color:#fff}
+#space{width:100vw;height:100vh;position:relative;overflow:hidden;
+background:radial-gradient(circle at center,#2f0046,#060010 60%,#000);}
+.nebula{
+position:absolute;border-radius:50%;filter:blur(70px);opacity:.35;
+animation:float 20s infinite alternate;
+}
+@keyframes float{from{transform:translate(-80px,-50px)}to{transform:translate(80px,50px)}}
+#world{position:absolute;left:50%;top:50%;transform-origin:center center}
+.sun{
+position:absolute;width:240px;height:240px;border-radius:50%;
+background:radial-gradient(circle,#fff7ba,#ffc400,#ff6a00);
+transform:translate(-50%,-50%);
+box-shadow:0 0 60px #ffbf00,0 0 180px #ff6a00;
+animation:pulse 5s infinite;
+}
+@keyframes pulse{50%{transform:translate(-50%,-50%) scale(1.08)}}
+.word{
+position:absolute;white-space:nowrap;
+text-shadow:0 0 12px #ff8ce8;
+cursor:pointer;
+}
+.star{
+position:absolute;width:2px;height:2px;border-radius:50%;
+background:#fff;animation:blink 2s infinite alternate;
+}
+@keyframes blink{from{opacity:.2}to{opacity:1}}
+.shooting{
+position:absolute;width:120px;height:2px;
+background:linear-gradient(to right,#fff,transparent);
+transform:rotate(-35deg);
+animation:shoot 2s linear forwards;
+}
+@keyframes shoot{
+from{opacity:1;transform:translate(0,0) rotate(-35deg)}
+to{opacity:0;transform:translate(-500px,500px) rotate(-35deg)}
+}
+.panel{
+position:absolute;top:15px;left:15px;background:rgba(0,0,0,.45);
+padding:12px;border-radius:12px;z-index:100
+}
+#msg{
+position:absolute;bottom:30px;left:50%;transform:translateX(-50%);
+background:rgba(0,0,0,.6);padding:12px 18px;border-radius:20px;
+display:none;z-index:200;
+}
+button{
+background:#ff4fb0;border:none;color:#fff;padding:8px 12px;
+border-radius:10px;cursor:pointer;
+}
+</style>
+</head>
+<body>
+<div id="space">
+<div class="nebula" style="width:500px;height:500px;background:#ff00aa;left:10%;top:20%"></div>
+<div class="nebula" style="width:600px;height:600px;background:#6a00ff;right:5%;top:10%"></div>
+
+<div class="panel">
+💖 <b>Universo de Amor</b><br>
+Rueda del mouse: Zoom<br>
+Arrastra: Explorar<br><br>
+<button onclick="toggleMusic()">🎵 Música</button>
+</div>
+
+<div id="world">
+<div class="sun"></div>
+</div>
+
+<div id="msg"></div>
+</div>
+
+<script>
+const special=[
+"Mariana, eres mi universo",
+"Te amo Mariana",
+"Mariana, mi lugar seguro",
+"Mariana, mi estrella favorita",
+"Mariana, mi amor eterno"
+];
+const normal=[
+"Te amo","Mi universo","Por siempre","Mi corazón es tuyo","Eres mi paz",
+"Mi destino","Sueños contigo","Amor eterno","Mi felicidad","Mi razón de ser",
+"Contigo todo es mejor","Eres mi estrella","Mi lugar favorito es a tu lado",
+"Siempre contigo","Nuestro infinito","Eres magia","Amarte es mi hogar"
+];
+const phrases=[];
+for(let i=0;i<200;i++){
+  phrases.push(i%15===0 ? special[i%special.length] : normal[i%normal.length]);
+}
+
+const world=document.getElementById("world");
+phrases.forEach((t,i)=>{
+  const d=document.createElement("div");
+  d.className="word";
+  d.textContent=t;
+  let a=Math.random()*Math.PI*2;
+  let r=300+Math.random()*4000;
+  d.dataset.a=a;
+  d.dataset.r=r;
+  d.style.left=(Math.cos(a)*r)+"px";
+  d.style.top=(Math.sin(a)*r)+"px";
+  d.onclick=()=>{
+    const m=document.getElementById("msg");
+    m.innerHTML="💖 "+t;
+    m.style.display="block";
+    setTimeout(()=>m.style.display="none",3000);
+  };
+  world.appendChild(d);
+});
+
+// estrellas
+for(let i=0;i<700;i++){
+ const s=document.createElement("div");
+ s.className="star";
+ s.style.left=Math.random()*innerWidth+"px";
+ s.style.top=Math.random()*innerHeight+"px";
+ s.style.animationDelay=Math.random()*2+"s";
+ document.getElementById("space").appendChild(s);
+}
+
+// órbitas
+function animate(){
+ document.querySelectorAll(".word").forEach((e,i)=>{
+   let a=parseFloat(e.dataset.a)+0.00015*(i%6+1);
+   let r=parseFloat(e.dataset.r);
+   e.dataset.a=a;
+   e.style.left=(Math.cos(a)*r)+"px";
+   e.style.top=(Math.sin(a)*r)+"px";
+ });
+ requestAnimationFrame(animate);
+}
+animate();
+
+// estrellas fugaces
+setInterval(()=>{
+ const s=document.createElement("div");
+ s.className="shooting";
+ s.style.left=Math.random()*innerWidth+"px";
+ s.style.top=Math.random()*200+"px";
+ document.body.appendChild(s);
+ setTimeout(()=>s.remove(),2000);
+},5000);
+
+// zoom y movimiento
+let scale=1,x=0,y=0,drag=false,sx=0,sy=0;
+function update(){
+ world.style.transform=`translate(${x}px,${y}px) scale(${scale})`;
+}
+space.onwheel=e=>{
+ e.preventDefault();
+ scale+=e.deltaY*-0.001;
+ scale=Math.max(0.2,Math.min(scale,6));
+ update();
+};
+space.onmousedown=e=>{drag=true;sx=e.clientX;sy=e.clientY};
+window.onmouseup=()=>drag=false;
+window.onmousemove=e=>{
+ if(!drag) return;
+ x+=e.clientX-sx; y+=e.clientY-sy;
+ sx=e.clientX; sy=e.clientY;
+ update();
+};
+update();
+
+// música ambiental sencilla
+let ctx,osc,gain,playing=false;
+function toggleMusic(){
+ if(!playing){
+   ctx=new (window.AudioContext||window.webkitAudioContext)();
+   osc=ctx.createOscillator();
+   gain=ctx.createGain();
+   osc.type="sine";
+   osc.frequency.value=220;
+   gain.gain.value=0.02;
+   osc.connect(gain);
+   gain.connect(ctx.destination);
+   osc.start();
+   playing=true;
+ }else{
+   osc.stop();
+   playing=false;
+ }
+}
+</script>
+</body>
+</html>
